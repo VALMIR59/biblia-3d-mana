@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bíblia 3D — Maná do Céu</title>
+
+
+
+<meta name="theme-color" content="#4a1520">
+<link rel="stylesheet" href="biblia-capa-maior-teste.css">
+</head>
+<body>
+<main class="stage">
+  <div class="scene">
+    <div id="book" class="book" tabindex="0" role="button" aria-label="Abrir a Bíblia e receber um versículo">
+      <div class="back"></div>
+      <div class="pages"></div>
+
+      <section class="verse-page">
+        <div class="page-inner">
+          <div class="page-ornament">&#10022;</div>
+          <p id="verseRef"></p>
+          <p id="verseText" aria-live="polite"></p>
+          <p class="page-hint">Man&aacute; do c&eacute;u</p>
+          <button id="fecharNaPagina" type="button" class="fechar-na-pagina" aria-label="Fechar a Bíblia"><span aria-hidden="true">☝️</span><span>Toque para fechar</span></button>
+        </div>
+      </section>
+
+      <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcar versículo"></div>
+      <div class="ribbon-tag" id="ribbonTag" hidden></div>
+
+      <div class="cover" id="cover">
+        <div class="cover-face cover-front">
+          <div class="cover-top">
+            <svg class="cross-svg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M50 8 V122 M22 42 H78" stroke="#e8c766" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M50 8 V122 M22 42 H78" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".7"/>
+            </svg>
+            <div class="cover-title">B&Iacute;BLIA</div>
+            <div class="cover-subtitle">Sagrada</div>
+          </div>
+
+          <p class="cover-verse-mini">&ldquo;L&acirc;mpada para os meus p&eacute;s &eacute; a tua palavra, e luz para o meu caminho.&rdquo;</p>
+
+          <div class="photo-frame has-photo" id="photoFrame">
+            <img id="coverPhoto" src="foto-pessoa.png" alt="Foto de Valmir Bilhalba Severo">
+          </div>
+
+          <div class="project-label">Projeto do Pastor Valmir Bilhalba Severo</div>
+          <div class="touch-hint">Toque para abrir</div>
+        </div>
+        <div class="cover-face cover-back">
+          <div class="inner-word">Palavra de Deus</div>
+          <div class="inner-sub">o man&aacute; de cada dia</div>
+        </div>
+      </div>
+    </div>
+    <div class="shadow"></div>
+  </div>
+
+  <div class="actions">
+    <button id="closeBtn" class="ghost" type="button" hidden>Fechar</button>
+    <a class="btn-link" href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
+    <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
+  </div>
+</main>
+
+<script src="biblia-teste-telacheia.js"></script>
+</body>
+</html>
