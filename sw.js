@@ -1,5 +1,5 @@
-var CACHE = 'biblia-3d-v2';
-var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest', './biblia-teste-telacheia.css', './biblia-teste-telacheia.js'];
+var CACHE = 'biblia-3d-v3';
+var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest', './biblia-capa-final-v3.css', './biblia-teste-telacheia.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
