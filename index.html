@@ -12,6 +12,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4a1520">
 <link rel="stylesheet" href="biblia-capa-final-v3.css">
+<style>
+/* Marcador e versículos dourados. */
+
+#verseText, #verseRef { color: #805b0b; }
+.book.open .ribbon { z-index: 3; top: 0; left: auto; right: 20px; width: 44px; height: 104px; transform: translateZ(35px); animation: none; }
+.book.open .ribbon-tag { z-index: 3; top: 110px; left: auto; right: 8px; transform: translateZ(36px); }
+@media (max-width: 640px) {
+ .book.open .ribbon { right: 18px; height: 92px; transform: none; }
+ .book.open .ribbon-tag { top: 100px; right: 6px; transform: none; }
+ .book.open .verse-page { padding-top: max(130px, env(safe-area-inset-top)); }
+}
+</style>
 </head>
 <body>
 <main class="stage">
@@ -30,7 +42,7 @@
         </div>
       </section>
 
-      <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcar versículo"></div>
+      <div class="ribbon" id="ribbon" role="button" tabindex="0" aria-label="Marcar ou desmarcar versículo" title="Marcar ou desmarcar versículo"></div>
       <div class="ribbon-tag" id="ribbonTag" hidden></div>
 
       <div class="cover" id="cover">
@@ -70,6 +82,10 @@
 </main>
 
 <script src="biblia-teste-telacheia.js"></script>
+<script>
+ribbon.addEventListener('keydown', function(e) { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleBookmark(e); } });
+ribbon.addEventListener('click', function() { ribbon.setAttribute('aria-label', markedVerse ? 'Desmarcar versículo' : 'Marcar versículo'); });
+</script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
