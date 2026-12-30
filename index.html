@@ -23,6 +23,23 @@
  .book.open .ribbon-tag { top: 100px; right: 6px; transform: none; }
  .book.open .verse-page { padding-top: max(130px, env(safe-area-inset-top)); }
 }
+.markers-overlay[hidden] { display:none!important; }
+.markers-overlay { position:fixed; inset:0; z-index:9999; background:rgba(4,9,25,.78); display:flex; align-items:center; justify-content:center; padding:16px; }
+.markers-panel { width:min(100%,440px); max-height:85dvh; overflow:auto; border:1px solid #c6a24e; border-radius:18px; padding:20px; background:#fffaf0; color:#392a11; box-shadow:0 16px 50px #0008; text-align:left; }
+.markers-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.markers-head h2 { font-size:23px; color:#75510a; }
+.markers-count { color:#6b5840; font-size:15px; margin:9px 0 14px; }
+.markers-panel button { min-height:44px; font:16px Georgia,serif; border-radius:10px; cursor:pointer; }
+.markers-close { padding:6px 13px; color:#67470c; background:#fff; border:1px solid #c8b184; }
+.markers-save { width:100%; padding:11px; color:#fff; background:#805b0b; border:1px solid #805b0b; }
+.markers-save:disabled { opacity:.65; }
+.markers-list { list-style:none; margin:12px 0 0; }
+.markers-list li { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #e9dec8; }
+.markers-read { flex:1; text-align:left; padding:9px 10px; color:#6f4d09; background:#fffdf8; border:1px solid #ddc99b; }
+.markers-remove { padding:8px 10px; color:#774242; background:#fff; border:1px solid #e4c6c0; font-size:14px!important; }
+.markers-notice { margin-top:12px; color:#654a1c; font-size:14px; line-height:1.4; }
+.proximo { display:none; }
+.book.open .proximo { display:inline-flex; justify-content:center; margin:12px auto 0; padding:11px 16px; min-height:44px; border:1px solid #b6924f; border-radius:999px; color:#79500b; background:#fffaf0; font:14px Georgia,serif; }
 </style>
 </head>
 <body>
@@ -38,11 +55,12 @@
           <p id="verseRef"></p>
           <p id="verseText" aria-live="polite"></p>
           <p class="page-hint">Man&aacute; do c&eacute;u</p>
+          <button id="nextVerse" type="button" class="proximo">Próximo versículo</button><br>
           <button id="fecharNaPagina" type="button" class="fechar-na-pagina" aria-label="Fechar a Bíblia"><span aria-hidden="true">☝️</span><span>Toque para fechar</span></button>
         </div>
       </section>
 
-      <div class="ribbon" id="ribbon" role="button" tabindex="0" aria-label="Marcar ou desmarcar versículo" title="Marcar ou desmarcar versículo"></div>
+      <div class="ribbon" id="ribbon" role="button" tabindex="0" aria-label="Abrir meus versículos marcados" title="Abrir meus versículos marcados"></div>
       <div class="ribbon-tag" id="ribbonTag" hidden></div>
 
       <div class="cover" id="cover">
@@ -80,18 +98,17 @@
     <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
   </div>
 </main>
+<div class="markers-overlay" id="markersOverlay" hidden>
+  <section class="markers-panel" role="dialog" aria-modal="true" aria-labelledby="markersTitle">
+    <div class="markers-head"><h2 id="markersTitle">Meus versículos</h2><button class="markers-close" id="markersClose" type="button">Fechar</button></div>
+    <p class="markers-count" id="markersCount"></p>
+    <button class="markers-save" id="markersSave" type="button">Marcar este versículo</button>
+    <ul class="markers-list" id="markersList"></ul>
+    <p class="markers-notice" id="markersNotice" aria-live="polite"></p>
+    <p class="markers-notice" id="storageNotice" hidden>Este navegador não está permitindo salvar. Os marcadores ficarão disponíveis apenas enquanto a Bíblia estiver aberta.</p>
+  </section>
+</div>
 
-<script src="biblia-teste-telacheia.js"></script>
-<script>
-ribbon.addEventListener('keydown', function(e) { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleBookmark(e); } });
-ribbon.addEventListener('click', function() { ribbon.setAttribute('aria-label', markedVerse ? 'Desmarcar versículo' : 'Marcar versículo'); });
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  });
-}
-</script>
+<script src="biblia-marcadores-v5.js"></script>
 </body>
 </html>
