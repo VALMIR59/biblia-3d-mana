@@ -1,5 +1,5 @@
-var CACHE = 'biblia-3d-v1';
-var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest'];
+var CACHE = 'biblia-3d-v2';
+var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest', './biblia-teste-telacheia.css', './biblia-teste-telacheia.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -21,9 +21,9 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       fetch(e.request).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
         return res;
-      }).catch(function () { return caches.match('./index.html'); })
+      }).catch(function () { return caches.match(e.request); })
     );
     return;
   }
