@@ -40,6 +40,28 @@
 .markers-notice { margin-top:12px; color:#654a1c; font-size:14px; line-height:1.4; }
 .proximo { display:none; }
 .book.open .proximo { display:inline-flex; justify-content:center; margin:12px auto 0; padding:11px 16px; min-height:44px; border:1px solid #b6924f; border-radius:999px; color:#79500b; background:#fffaf0; font:14px Georgia,serif; }
+
+/* Download do aplicativo: discreto na capa, sem competir com a leitura. */
+.app-download {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; margin: 12px auto 0; padding: 8px 14px;
+  border: 1px solid rgba(232,199,102,.48); border-radius: 999px;
+  color: rgba(253,246,223,.92); background: rgba(10,20,48,.42);
+  font: 12px Georgia, 'Times New Roman', serif; letter-spacing: .02em;
+  line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-download:hover { background: rgba(232,199,102,.12); }
+.app-download:focus-visible { outline: 2px solid #f3d98b; outline-offset: 3px; }
+.book.open + .app-download { display: none !important; }
+@media (max-width: 640px) {
+  .app-download {
+    position: fixed; z-index: 10; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
+    margin: 0; max-width: calc(100vw - 24px); transform: translateX(-50%);
+  }
+  .book.open + .app-download { display: none !important; }
+  .book:not(.open) .touch-hint { margin-bottom: 50px; }
+}
 </style>
 </head>
 <body>
@@ -89,6 +111,7 @@
         </div>
       </div>
     </div>
+    <a id="appDownload" class="app-download" href="biblia-3d-mana-android-atualizado.apk" download aria-label="Baixar aplicativo Android (arquivo APK)">Baixar aplicativo Android</a>
     <div class="shadow"></div>
   </div>
 

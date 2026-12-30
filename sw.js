@@ -1,4 +1,4 @@
-var CACHE = 'biblia-3d-v5-marcadores';
+var CACHE = 'biblia-3d-v6-download-apk';
 var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest', './biblia-capa-final-v3.css', './biblia-teste-telacheia.js', './biblia-marcadores-v5.js'];
 
 self.addEventListener('install', function (e) {
@@ -17,6 +17,9 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  // Não responder nem armazenar instaladores: o download deve ir direto à rede.
+  var requestPath = new URL(e.request.url).pathname;
+  if (/\.apk$/i.test(requestPath)) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then(function (res) {
