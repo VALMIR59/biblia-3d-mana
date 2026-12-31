@@ -216,13 +216,20 @@
   .ghost { background: transparent; color: #f3d98b; border: 1px solid rgba(232,199,102,.6); }
   .ghost:hover { background: rgba(232,199,102,.12); }
   .ghost[hidden] { display: none; }
-  .btn-link {
-    display: inline-flex; align-items: center;
-    padding: 8px 16px; border-radius: 999px;
-    border: 1px solid rgba(232,199,102,.55); color: rgba(243,217,139,.92);
-    background: transparent; font-size: 12.5px; text-decoration: none;
+  #closeBtn {
+    position: fixed;
+    right: 18px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 40;
   }
-  .btn-link:hover { background: rgba(232,199,102,.12); }
+  .page-download {
+    position: absolute;
+    left: 50%; bottom: 12px;
+    transform: translateX(-50%);
+    font-size: 11.5px; font-weight: bold; letter-spacing: .04em;
+    color: #8a6a1f; text-decoration: none; white-space: nowrap;
+  }
+  .page-download:hover { color: #5f450c; text-decoration: underline; }
   .apk-help { flex-basis: 100%; margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: rgba(253,246,223,.85); }
   .apk-help a { color: #f3d98b; word-break: break-all; }
 
@@ -298,6 +305,7 @@
           <p id="verseRef"></p>
           <p id="verseText" aria-live="polite"></p>
           <p class="page-hint">Man&aacute; do c&eacute;u</p>
+          <a class="page-download" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
         </div>
       </section>
 
@@ -335,7 +343,6 @@
 
   <div class="actions">
     <button id="closeBtn" class="ghost" type="button" hidden>Fechar</button>
-    <a class="btn-link" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
     <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
   </div>
   <div class="marker-overlay" id="markerPanel" hidden>
