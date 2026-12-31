@@ -311,7 +311,7 @@
       <div class="back"></div>
       <div class="pages"></div>
 
-      <section class="verse-page">
+      <section class="verse-page" id="versePage">
         <div class="page-inner">
           <div class="page-ornament">&#10022;</div>
           <p id="verseRef"></p>
@@ -345,7 +345,7 @@
           <div class="project-label">Projeto do Pastor Valmir Bilhalba Severo</div>
           <div class="touch-hint">Toque para abrir</div>
         </div>
-        <div class="cover-face cover-back">
+        <div class="cover-face cover-back" id="leftPage">
           <div class="inner-ornament">&#10022;</div>
           <p class="left-verse-ref" id="leftVerseRef"></p>
           <p class="left-verse-text" id="leftVerseText"></p>
@@ -420,7 +420,6 @@ function newVerse() {
   verseRef.textContent = verses[i][1];
   var len = verses[i][0].length;
   verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
-  refreshLeftVerse();
   if (verseText.animate) {
     verseText.animate(
       [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -457,6 +456,9 @@ function openBook() {
     isOpen = true;
     book.classList.add('open');
     closeBtn.hidden = false;
+    newVerse();
+    refreshLeftVerse();
+    return;
   }
   newVerse();
 }
@@ -496,6 +498,17 @@ book.addEventListener('click', function (e) {
   openBook();
 });
 closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closeBook(); });
+
+var versePage = document.getElementById('versePage');
+var leftPage = document.getElementById('leftPage');
+versePage.addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (!isOpen) { openBook(); } else { newVerse(); }
+});
+leftPage.addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (isOpen) refreshLeftVerse();
+});
 book.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); }
 });
@@ -559,7 +572,6 @@ function showMarkedVerse(idx) {
   verseRef.textContent = item.ref;
   var len = item.text.length;
   verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
-  refreshLeftVerse();
   for (var i = 0; i < verses.length; i++) {
     if (verses[i][0] === item.text && verses[i][1] === item.ref) { lastIndex = i; break; }
   }
@@ -672,6 +684,7 @@ if ('serviceWorker' in navigator) {
 }
 
 newVerse();
+refreshLeftVerse();
 </script>
 </body>
 </html>
