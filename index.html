@@ -510,7 +510,7 @@ book.addEventListener('click', function (e) {
       }
     }
   }
-  var dl = document.querySelector('.page-download');
+  var dl = document.querySelector('.page-download, .left-download');
   if (dl) {
     var r = dl.getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
@@ -699,7 +699,7 @@ function toggleBookmark(e) {
   openMarkerPanel();
 }
 
-document.querySelector('.page-download').addEventListener('click', function (e) { e.stopPropagation(); });
+/* link de download tratado pelas coordenadas no clique do livro */
 ribbon.addEventListener('click', toggleBookmark);
 ribbonTag.addEventListener('click', function (e) { e.stopPropagation(); openMarkerPanel(); });
 document.getElementById('markerClose').addEventListener('click', closeMarkerPanel);
