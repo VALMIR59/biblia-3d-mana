@@ -1,4 +1,4 @@
-var CACHE = 'biblia-3d-v2';
+var CACHE = 'biblia-3d-v3';
 var ASSETS = ['./', './index.html', './foto-pessoa.png', './icone-192.png', './icone-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
