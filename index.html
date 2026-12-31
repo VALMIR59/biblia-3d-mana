@@ -201,17 +201,10 @@
     justify-content: center;
     text-align: center;
   }
-  .cover-back .inner-ornament { color: #b8912f; font-size: 20px; margin-bottom: 10px; }
-  .cover-back .inner-word { font-size: clamp(15px, 4vw, 20px); letter-spacing: .22em; text-transform: uppercase; }
-  .cover-back .inner-sub { margin-top: 12px; font-size: 13px; font-style: italic; color: #6b5016; letter-spacing: .05em; }
-  .left-page-lines {
-    margin-top: 26px;
-    width: 72%;
-    height: 110px;
-    opacity: .16;
-    background: repeating-linear-gradient(180deg, #6b5016 0 2px, transparent 2px 14px);
-    border-radius: 2px;
-  }
+  .cover-back .inner-ornament { color: #b8912f; font-size: 20px; margin-bottom: 8px; }
+  .left-verse-ref { margin-bottom: 12px; font-size: clamp(15px, 4vw, 19px); font-weight: bold; letter-spacing: .18em; text-transform: uppercase; color: #7c5410; text-align: center; }
+  .left-verse-text { font-size: clamp(17px, 4.4vw, 22px); line-height: 1.45; font-style: italic; font-weight: 600; color: #3c2a12; text-align: center; }
+  .left-page-hint { margin-top: 16px; font-size: clamp(12px, 3.2vw, 15px); font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: #8a6a1f; text-align: center; }
 
   .shadow {
     width: 72%; height: 22px; margin: 14px auto 0;
@@ -354,9 +347,9 @@
         </div>
         <div class="cover-face cover-back">
           <div class="inner-ornament">&#10022;</div>
-          <div class="inner-word">Palavra de Deus</div>
-          <div class="inner-sub">o man&aacute; de cada dia</div>
-          <div class="left-page-lines"></div>
+          <p class="left-verse-ref" id="leftVerseRef"></p>
+          <p class="left-verse-text" id="leftVerseText"></p>
+          <p class="left-page-hint">Man&aacute; do c&eacute;u</p>
         </div>
       </div>
     </div>
@@ -427,6 +420,7 @@ function newVerse() {
   verseRef.textContent = verses[i][1];
   var len = verses[i][0].length;
   verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
+  refreshLeftVerse();
   if (verseText.animate) {
     verseText.animate(
       [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -437,6 +431,25 @@ function newVerse() {
       { duration: 700, delay: 120, easing: 'ease-out' }
     );
   }
+}
+
+var leftVerseText = document.getElementById('leftVerseText');
+var leftVerseRef = document.getElementById('leftVerseRef');
+var lastLeftIndex = -1;
+
+function refreshLeftVerse() {
+  if (!leftVerseText || !leftVerseRef) return;
+  var i = 0;
+  var guard = 0;
+  do {
+    i = Math.floor(Math.random() * verses.length);
+    guard++;
+  } while (guard < 60 && (i === lastLeftIndex || verses[i][1] === verseRef.textContent));
+  lastLeftIndex = i;
+  leftVerseText.textContent = verses[i][0];
+  leftVerseRef.textContent = verses[i][1];
+  var len = verses[i][0].length;
+  leftVerseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '20px' : (len <= 190 ? '18px' : '16px'));
 }
 
 function openBook() {
@@ -546,6 +559,7 @@ function showMarkedVerse(idx) {
   verseRef.textContent = item.ref;
   var len = item.text.length;
   verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
+  refreshLeftVerse();
   for (var i = 0; i < verses.length; i++) {
     if (verses[i][0] === item.text && verses[i][1] === item.ref) { lastIndex = i; break; }
   }
