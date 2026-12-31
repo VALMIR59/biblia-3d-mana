@@ -441,6 +441,16 @@ function closeBook() {
 }
 
 book.addEventListener('click', function (e) {
+  var cb = document.getElementById('closeBtn');
+  if (cb && !cb.hidden) {
+    var cr = cb.getBoundingClientRect();
+    if (e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeBook();
+      return;
+    }
+  }
   var dl = document.querySelector('.page-download');
   if (dl) {
     var r = dl.getBoundingClientRect();
