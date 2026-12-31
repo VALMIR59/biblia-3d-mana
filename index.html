@@ -29,7 +29,7 @@
 
   .book {
     position: relative;
-    width: min(94vw, 560px, calc((100dvh - 140px) / 1.35));
+    width: min(94vw, 600px, calc((100dvh - 118px) / 1.35));
     aspect-ratio: 3 / 4.05;
     margin: 0 auto;
     transform-style: preserve-3d;
@@ -40,7 +40,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .book:hover, .book:focus-visible { transform: rotateX(5deg) rotateY(-20deg) scale(1.02); }
-  .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.84) translateX(16%); }
+  .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.92) translateX(46%); }
   .book:focus-visible { filter: drop-shadow(0 0 22px rgba(232,199,102,.55)); }
 
   .back {
@@ -280,7 +280,8 @@
   .marker-foot { margin-top: 14px; font-size: 12px; color: #8a6a1f; font-style: italic; }
 
   @media (max-width: 640px) {
-    .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.80) translateX(24%); }
+    .book { width: min(320px, 74vw, 48dvh); }
+    .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.70) translateX(35%); }
   }
 </style>
 </head>
