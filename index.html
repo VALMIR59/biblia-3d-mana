@@ -235,9 +235,12 @@
   .left-download {
     position: absolute;
     right: 100px; bottom: 24px;
-    max-width: 110px;
-    font-size: 15px; font-weight: bold; letter-spacing: .03em; line-height: 1.25;
+    font-size: 15px; font-weight: bold; letter-spacing: .03em; line-height: 1.2;
     color: #b3261e; text-decoration: none; text-align: center;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .left-download { right: 96px; font-size: 12px; max-width: 96px; white-space: normal; }
   }
   .left-download:hover { text-decoration: underline; }
   .audio-btn {
