@@ -216,15 +216,20 @@
   .ghost { background: transparent; color: #f3d98b; border: 1px solid rgba(232,199,102,.6); }
   .ghost:hover { background: rgba(232,199,102,.12); }
   .ghost[hidden] { display: none; }
-  #closeBtn {
-    position: fixed;
-    right: 18px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    z-index: 40;
+  .page-close {
+    position: absolute;
+    right: 14px; bottom: 12px;
+    transform: translateZ(6px);
+    z-index: 7;
+    color: #7c5410;
+    border-color: rgba(124,84,16,.65);
+    background: rgba(255,233,168,.35);
+    font-size: 12px;
+    padding: 7px 14px;
   }
   .page-download {
     position: absolute;
-    left: 50%; bottom: 12px;
+    left: 42%; bottom: 12px;
     transform: translateX(-50%) translateZ(6px);
     z-index: 6;
     pointer-events: auto;
@@ -309,6 +314,7 @@
           <p class="page-hint">Man&aacute; do c&eacute;u</p>
         </div>
         <a class="page-download" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
+        <button id="closeBtn" class="ghost page-close" type="button" hidden>Fechar</button>
       </section>
 
       <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcar versículo"></div>
@@ -344,7 +350,6 @@
   </div>
 
   <div class="actions">
-    <button id="closeBtn" class="ghost" type="button" hidden>Fechar</button>
     <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
   </div>
   <div class="marker-overlay" id="markerPanel" hidden>
