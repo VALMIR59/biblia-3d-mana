@@ -77,21 +77,12 @@
   #verseText { font-size: clamp(19px, 4.8vw, 24px); line-height: 1.42; font-style: italic; font-weight: 600; }
   .page-hint { margin-top: 16px; font-size: clamp(13px, 3.6vw, 17px); font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: #8a6a1f; }
 
-  .ribbons {
-    position: absolute;
-    top: 4px; left: 14px;
-    width: 140px;
-    height: calc(100% + 26px);
-    display: flex; gap: 3px; align-items: flex-start;
-    transform: translateZ(8px);
-    transform-style: preserve-3d;
-    pointer-events: none;
-  }
   .ribbon {
-    position: relative;
-    flex: 0 0 auto;
+    position: absolute;
+    top: 4px; left: 16px;
     width: 26px;
-    height: 100%;
+    height: calc(100% + 26px);
+    transform: translateZ(8px);
     transform-origin: top center;
     background: linear-gradient(90deg, #8a6a1f 0%, #e8c766 42%, #fff3c4 56%, #c9962e 100%);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
@@ -101,39 +92,18 @@
     pointer-events: auto;
   }
   .ribbon.marked { filter: brightness(1.18) drop-shadow(2px 3px 6px rgba(232,199,102,.65)); }
-  .mini-ribbon {
-    position: relative;
-    flex: 0 0 auto;
-    width: 9px;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
-    opacity: .45;
-    filter: drop-shadow(1px 2px 3px rgba(0,0,0,.35));
-    transform-origin: top center;
-    animation: balancar 5s ease-in-out infinite;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  .mini-ribbon.marked { opacity: 1; filter: brightness(1.18) drop-shadow(1px 2px 5px rgba(232,199,102,.6)); }
-  .mini-ribbon:nth-child(2) { background: linear-gradient(180deg, #d98a52, #96552b); }
-  .mini-ribbon:nth-child(3) { background: linear-gradient(180deg, #b83a4d, #7a2233); }
-  .mini-ribbon:nth-child(4) { background: linear-gradient(180deg, #f0d488, #c9962e); }
-  .mini-ribbon:nth-child(5) { background: linear-gradient(180deg, #a8713a, #6e4517); }
-  .mini-ribbon:nth-child(6) { background: linear-gradient(180deg, #c65b74, #8c3348); }
-  .mini-ribbon:nth-child(7) { background: linear-gradient(180deg, #e8c766, #a87f24); }
-  .mini-ribbon:nth-child(8) { background: linear-gradient(180deg, #8c2f42, #571824); }
-  .mini-ribbon:nth-child(9) { background: linear-gradient(180deg, #f7e3a1, #d4af37); }
-  .mini-ribbon:nth-child(10) { background: linear-gradient(180deg, #b0703a, #7c4a1e); }
   .ribbon-tag {
     position: absolute;
-    top: 22px; left: 160px;
+    top: 22px; left: 46px;
     transform: translateZ(9px) rotate(-1deg);
     background: linear-gradient(180deg, #ffe9a8, #d4af37);
     color: #33240a;
-    font-size: 12px; font-weight: bold; letter-spacing: .08em;
+    font-size: 11.5px; font-weight: bold; letter-spacing: .06em; line-height: 1.45;
     padding: 6px 12px;
     border-radius: 4px 999px 999px 4px;
     box-shadow: 0 6px 16px rgba(0,0,0,.35);
-    white-space: nowrap;
+    max-width: 240px;
+    white-space: normal;
     cursor: pointer;
   }
   .ribbon-tag[hidden] { display: none; }
@@ -144,8 +114,8 @@
     border-right: 1px dashed rgba(120,85,15,.55);
   }
   @keyframes balancar {
-    0%,100% { transform: rotate(1.1deg); }
-    50% { transform: rotate(-1.1deg); }
+    0%,100% { transform: translateZ(8px) rotate(1.1deg); }
+    50% { transform: translateZ(8px) rotate(-1.1deg); }
   }
 
   .cover {
@@ -277,18 +247,7 @@
         </div>
       </section>
 
-      <div class="ribbons">
-        <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcador principal"></div>
-        <div class="mini-ribbon" data-slot="1" style="height:94%" role="button" tabindex="-1" aria-label="Marcador 2"></div>
-        <div class="mini-ribbon" data-slot="2" style="height:90%" role="button" tabindex="-1" aria-label="Marcador 3"></div>
-        <div class="mini-ribbon" data-slot="3" style="height:96%" role="button" tabindex="-1" aria-label="Marcador 4"></div>
-        <div class="mini-ribbon" data-slot="4" style="height:89%" role="button" tabindex="-1" aria-label="Marcador 5"></div>
-        <div class="mini-ribbon" data-slot="5" style="height:95%" role="button" tabindex="-1" aria-label="Marcador 6"></div>
-        <div class="mini-ribbon" data-slot="6" style="height:91%" role="button" tabindex="-1" aria-label="Marcador 7"></div>
-        <div class="mini-ribbon" data-slot="7" style="height:97%" role="button" tabindex="-1" aria-label="Marcador 8"></div>
-        <div class="mini-ribbon" data-slot="8" style="height:92%" role="button" tabindex="-1" aria-label="Marcador 9"></div>
-        <div class="mini-ribbon" data-slot="9" style="height:98%" role="button" tabindex="-1" aria-label="Marcador 10"></div>
-      </div>
+      <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcar versículo"></div>
       <div class="ribbon-tag" id="ribbonTag" hidden></div>
 
       <div class="cover" id="cover">
@@ -411,81 +370,95 @@ book.addEventListener('keydown', function (e) {
 
 /* Foto da capa: fixa (tocar nela abre a Biblia, nao troca a foto) */
 
-/* Marcadores (fitinhas): toca em uma para marcar/desmarcar o versiculo aberto */
+/* Marcador (fitinha dourada unica): toca para marcar/desmarcar o versiculo aberto; ate 10 versiculos na mesma fitinha */
 var ribbon = document.getElementById('ribbon');
 var ribbonTag = document.getElementById('ribbonTag');
-var miniRibbons = Array.prototype.slice.call(document.querySelectorAll('.mini-ribbon'));
-var markerState = { slots: [null, null, null, null, null, null, null, null, null, null], last: 0 };
+var markedList = [];
 
-function persistMarkers() {
-  try { localStorage.setItem('bibliaMarcadores', JSON.stringify(markerState)); } catch (err) {}
+function persistMarkerList() {
+  try { localStorage.setItem('bibliaMarcadorLista', JSON.stringify(markedList)); } catch (err) {}
 }
 
 try {
-  var savedMarkers = localStorage.getItem('bibliaMarcadores');
-  if (savedMarkers) {
-    var parsedMarkers = JSON.parse(savedMarkers);
-    if (parsedMarkers && parsedMarkers.slots) markerState = parsedMarkers;
+  var savedList = localStorage.getItem('bibliaMarcadorLista');
+  if (savedList) {
+    var parsedList = JSON.parse(savedList);
+    if (parsedList instanceof Array) markedList = parsedList;
   } else {
-    var savedMarker = localStorage.getItem('bibliaMarcador');
-    if (savedMarker) {
-      markerState.slots[0] = JSON.parse(savedMarker);
-      markerState.last = 0;
-      persistMarkers();
-      localStorage.removeItem('bibliaMarcador');
+    var seenRefs = {};
+    var collect = function (item) {
+      if (item && item.ref && !seenRefs[item.ref] && markedList.length < 10) {
+        seenRefs[item.ref] = true;
+        markedList.push(item);
+      }
+    };
+    var oldPlural = localStorage.getItem('bibliaMarcadores');
+    if (oldPlural) {
+      var parsedPlural = JSON.parse(oldPlural);
+      if (parsedPlural && parsedPlural.slots) parsedPlural.slots.forEach(collect);
     }
+    var oldSingle = localStorage.getItem('bibliaMarcador');
+    if (oldSingle) collect(JSON.parse(oldSingle));
+    if (markedList.length) persistMarkerList();
+    localStorage.removeItem('bibliaMarcadores');
+    localStorage.removeItem('bibliaMarcador');
   }
 } catch (err) {}
-while (markerState.slots.length < 10) markerState.slots.push(null);
+markedList = markedList.slice(0, 10);
 
 function updateRibbonTag() {
-  ribbon.classList.toggle('marked', !!markerState.slots[0]);
-  miniRibbons.forEach(function (el) {
-    var s = parseInt(el.getAttribute('data-slot'), 10);
-    var has = !!markerState.slots[s];
-    el.classList.toggle('marked', has);
-    el.setAttribute('aria-label', has ? ('Marcador ' + (s + 1) + ': ' + markerState.slots[s].ref) : ('Marcar versículo no marcador ' + (s + 1)));
-  });
-  var shown = markerState.slots[markerState.last];
-  if (!shown) {
-    for (var i = 0; i < 10; i++) {
-      if (markerState.slots[i]) { shown = markerState.slots[i]; markerState.last = i; break; }
-    }
-  }
-  if (shown && shown.ref) {
-    ribbonTag.textContent = '🔖 ' + shown.ref;
+  ribbon.classList.toggle('marked', markedList.length > 0);
+  if (markedList.length) {
+    ribbonTag.textContent = '🔖 ' + markedList.map(function (m) { return m.ref; }).join(' • ');
     ribbonTag.hidden = false;
   } else {
     ribbonTag.hidden = true;
   }
 }
 
-function toggleBookmark(slot, e) {
+function toggleBookmark(e) {
   if (e) e.stopPropagation();
   if (!isOpen) return;
   var currentRef = verseRef.textContent;
-  if (markerState.slots[slot] && markerState.slots[slot].ref === currentRef) {
-    markerState.slots[slot] = null;
-  } else {
-    markerState.slots[slot] = { ref: currentRef, text: verseText.textContent };
-    markerState.last = slot;
+  var idx = -1;
+  for (var i = 0; i < markedList.length; i++) {
+    if (markedList[i].ref === currentRef) { idx = i; break; }
+  }
+  if (idx >= 0) {
+    markedList.splice(idx, 1);
+    persistMarkerList();
+    updateRibbonTag();
+    return;
+  }
+  if (markedList.length >= 10) {
+    ribbonTag.textContent = 'Marcador cheio — 10 versículos';
+    ribbonTag.hidden = false;
     if (ribbonTag.animate) {
       ribbonTag.animate(
-        [{ opacity: 0, transform: 'translateZ(9px) rotate(-1deg) scale(.7)' },
-         { opacity: 1, transform: 'translateZ(9px) rotate(-1deg) scale(1)' }],
-        { duration: 300, easing: 'ease-out' }
+        [{ transform: 'translateZ(9px) rotate(-1deg) translateX(0)' },
+         { transform: 'translateZ(9px) rotate(-1deg) translateX(-5px)' },
+         { transform: 'translateZ(9px) rotate(-1deg) translateX(5px)' },
+         { transform: 'translateZ(9px) rotate(-1deg) translateX(0)' }],
+        { duration: 350, easing: 'ease-out' }
       );
     }
+    setTimeout(updateRibbonTag, 1800);
+    return;
   }
-  persistMarkers();
+  markedList.push({ ref: currentRef, text: verseText.textContent });
+  persistMarkerList();
+  if (ribbonTag.animate) {
+    ribbonTag.animate(
+      [{ opacity: 0, transform: 'translateZ(9px) rotate(-1deg) scale(.7)' },
+       { opacity: 1, transform: 'translateZ(9px) rotate(-1deg) scale(1)' }],
+      { duration: 300, easing: 'ease-out' }
+    );
+  }
   updateRibbonTag();
 }
 
-ribbon.addEventListener('click', function (e) { toggleBookmark(0, e); });
-miniRibbons.forEach(function (el) {
-  el.addEventListener('click', function (e) { toggleBookmark(parseInt(el.getAttribute('data-slot'), 10), e); });
-});
-ribbonTag.addEventListener('click', function (e) { toggleBookmark(markerState.last, e); });
+ribbon.addEventListener('click', toggleBookmark);
+ribbonTag.addEventListener('click', toggleBookmark);
 updateRibbonTag();
 
 if ('serviceWorker' in navigator) {
