@@ -242,6 +242,9 @@
   @media (max-width: 640px) {
     .left-download { left: 6.3px; right: 108.7px; bottom: 18px; font-size: 10.5px; letter-spacing: 0; max-width: none; white-space: normal; }
   }
+  @media (min-width: 641px) {
+    .left-download { left: calc(45.5% - 32px); right: auto; transform: translateX(-50%); }
+  }
   .left-download:hover { text-decoration: underline; }
   .audio-btn {
     position: absolute;
