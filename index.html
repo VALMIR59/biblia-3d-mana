@@ -226,6 +226,59 @@
   .apk-help { flex-basis: 100%; margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: rgba(253,246,223,.85); }
   .apk-help a { color: #f3d98b; word-break: break-all; }
 
+  .marker-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    display: grid; place-items: center;
+    background: rgba(3,6,18,.62);
+    padding: 16px;
+  }
+  .marker-overlay[hidden] { display: none; }
+  .marker-window {
+    position: relative;
+    width: min(92vw, 540px);
+    max-height: 82dvh;
+    overflow: auto;
+    background: linear-gradient(160deg, #fffaf0 0%, #f3e5bd 100%);
+    color: #3c2a12;
+    border: 2px solid #c9962e;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    padding: 22px 20px 16px;
+    text-align: left;
+  }
+  .marker-close {
+    position: absolute; top: 10px; right: 10px;
+    width: 36px; height: 36px; padding: 0;
+    border-radius: 50%;
+    border: 1px solid #a87f24;
+    background: #ffe9a8; color: #33240a;
+    font-size: 17px; font-weight: bold; line-height: 1;
+  }
+  .marker-window h2 { font-size: 21px; color: #5b3d0e; margin-right: 44px; }
+  .marker-count { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #8a6a1f; margin: 2px 0 14px; font-weight: bold; }
+  .marker-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .marker-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(168,127,36,.45);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .marker-item-main { flex: 1; min-width: 0; }
+  .marker-ref { font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #7c5410; font-size: 13px; margin-bottom: 4px; }
+  .marker-text {
+    font-style: italic; font-size: 14.5px; line-height: 1.45; color: #3c2a12;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .marker-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+  .marker-btn {
+    padding: 6px 11px; font-size: 12px; border-radius: 999px;
+    border: 1px solid #a87f24; background: #ffe9a8; color: #33240a; font-weight: bold;
+  }
+  .marker-btn.delete { background: transparent; color: #8c2f42; border-color: #b4838f; }
+  .marker-empty { font-style: italic; line-height: 1.5; color: #6b5016; }
+  .marker-foot { margin-top: 14px; font-size: 12px; color: #8a6a1f; font-style: italic; }
+
   @media (max-width: 640px) {
     .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.80) translateX(24%); }
   }
@@ -283,6 +336,16 @@
     <button id="closeBtn" class="ghost" type="button" hidden>Fechar</button>
     <a class="btn-link" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
     <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
+  </div>
+  <div class="marker-overlay" id="markerPanel" hidden>
+    <div class="marker-window" role="dialog" aria-modal="true" aria-labelledby="markerTitle">
+      <button class="marker-close" id="markerClose" type="button" aria-label="Fechar">✕</button>
+      <h2 id="markerTitle">Versículos marcados</h2>
+      <p class="marker-count" id="markerCount"></p>
+      <ul class="marker-list" id="markerList"></ul>
+      <p class="marker-empty" id="markerEmpty" hidden>Nenhum versículo marcado ainda.<br>Abra um versículo e toque na fitinha dourada.</p>
+      <p class="marker-foot">Toque em “Ler” para abrir o versículo ou em “Excluir” para remover.</p>
+    </div>
   </div>
 </main>
 
@@ -373,6 +436,10 @@ book.addEventListener('keydown', function (e) {
 /* Marcador (fitinha dourada unica): toca para marcar/desmarcar o versiculo aberto; ate 10 versiculos na mesma fitinha */
 var ribbon = document.getElementById('ribbon');
 var ribbonTag = document.getElementById('ribbonTag');
+var markerPanel = document.getElementById('markerPanel');
+var markerListEl = document.getElementById('markerList');
+var markerCountEl = document.getElementById('markerCount');
+var markerEmptyEl = document.getElementById('markerEmpty');
 var markedList = [];
 
 function persistMarkerList() {
@@ -416,6 +483,86 @@ function updateRibbonTag() {
   }
 }
 
+function showMarkedVerse(idx) {
+  var item = markedList[idx];
+  if (!item) return;
+  verseText.textContent = item.text;
+  verseRef.textContent = item.ref;
+  var len = item.text.length;
+  verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
+  for (var i = 0; i < verses.length; i++) {
+    if (verses[i][0] === item.text && verses[i][1] === item.ref) { lastIndex = i; break; }
+  }
+  if (verseText.animate) {
+    verseText.animate(
+      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 450, easing: 'ease-out' }
+    );
+  }
+  closeMarkerPanel();
+}
+
+function renderMarkerPanel() {
+  markerCountEl.textContent = markedList.length + ' de 10 marcados';
+  markerListEl.innerHTML = '';
+  markedList.forEach(function (item, idx) {
+    var li = document.createElement('li');
+    li.className = 'marker-item';
+
+    var main = document.createElement('div');
+    main.className = 'marker-item-main';
+    var refEl = document.createElement('div');
+    refEl.className = 'marker-ref';
+    refEl.textContent = item.ref;
+    var textEl = document.createElement('div');
+    textEl.className = 'marker-text';
+    textEl.textContent = item.text;
+    main.appendChild(refEl);
+    main.appendChild(textEl);
+
+    var actions = document.createElement('div');
+    actions.className = 'marker-actions';
+    var readBtn = document.createElement('button');
+    readBtn.type = 'button';
+    readBtn.className = 'marker-btn';
+    readBtn.textContent = 'Ler';
+    readBtn.addEventListener('click', function () { showMarkedVerse(idx); });
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'marker-btn delete';
+    delBtn.textContent = 'Excluir';
+    delBtn.addEventListener('click', function () {
+      markedList.splice(idx, 1);
+      persistMarkerList();
+      updateRibbonTag();
+      renderMarkerPanel();
+    });
+    actions.appendChild(readBtn);
+    actions.appendChild(delBtn);
+
+    li.appendChild(main);
+    li.appendChild(actions);
+    markerListEl.appendChild(li);
+  });
+  markerEmptyEl.hidden = markedList.length > 0;
+}
+
+function openMarkerPanel() {
+  renderMarkerPanel();
+  markerPanel.hidden = false;
+  var win = markerPanel.querySelector('.marker-window');
+  if (win && win.animate) {
+    win.animate(
+      [{ opacity: 0, transform: 'scale(.92) translateY(10px)' }, { opacity: 1, transform: 'scale(1) translateY(0)' }],
+      { duration: 280, easing: 'ease-out' }
+    );
+  }
+}
+
+function closeMarkerPanel() {
+  markerPanel.hidden = true;
+}
+
 function toggleBookmark(e) {
   if (e) e.stopPropagation();
   if (!isOpen) return;
@@ -431,34 +578,20 @@ function toggleBookmark(e) {
     return;
   }
   if (markedList.length >= 10) {
-    ribbonTag.textContent = 'Marcador cheio — 10 versículos';
-    ribbonTag.hidden = false;
-    if (ribbonTag.animate) {
-      ribbonTag.animate(
-        [{ transform: 'translateZ(9px) rotate(-1deg) translateX(0)' },
-         { transform: 'translateZ(9px) rotate(-1deg) translateX(-5px)' },
-         { transform: 'translateZ(9px) rotate(-1deg) translateX(5px)' },
-         { transform: 'translateZ(9px) rotate(-1deg) translateX(0)' }],
-        { duration: 350, easing: 'ease-out' }
-      );
-    }
-    setTimeout(updateRibbonTag, 1800);
+    openMarkerPanel();
     return;
   }
   markedList.push({ ref: currentRef, text: verseText.textContent });
   persistMarkerList();
-  if (ribbonTag.animate) {
-    ribbonTag.animate(
-      [{ opacity: 0, transform: 'translateZ(9px) rotate(-1deg) scale(.7)' },
-       { opacity: 1, transform: 'translateZ(9px) rotate(-1deg) scale(1)' }],
-      { duration: 300, easing: 'ease-out' }
-    );
-  }
   updateRibbonTag();
+  openMarkerPanel();
 }
 
 ribbon.addEventListener('click', toggleBookmark);
-ribbonTag.addEventListener('click', toggleBookmark);
+ribbonTag.addEventListener('click', function (e) { e.stopPropagation(); openMarkerPanel(); });
+document.getElementById('markerClose').addEventListener('click', closeMarkerPanel);
+markerPanel.addEventListener('click', function (e) { if (e.target === markerPanel) closeMarkerPanel(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMarkerPanel(); });
 updateRibbonTag();
 
 if ('serviceWorker' in navigator) {
