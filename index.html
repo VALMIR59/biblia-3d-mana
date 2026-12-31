@@ -4,64 +4,261 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bíblia 3D — Maná do Céu</title>
-
-
-
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4a1520">
-<link rel="stylesheet" href="biblia-capa-final-v3.css">
 <style>
-/* Marcador e versículos dourados. */
-
-#verseText, #verseRef { color: #805b0b; }
-.book.open .ribbon { z-index: 3; top: 0; left: auto; right: 20px; width: 44px; height: 104px; transform: translateZ(35px); animation: none; }
-.book.open .ribbon-tag { z-index: 3; top: 110px; left: auto; right: 8px; transform: translateZ(36px); }
-@media (max-width: 640px) {
- .book.open .ribbon { right: 18px; height: 92px; transform: none; }
- .book.open .ribbon-tag { top: 100px; right: 6px; transform: none; }
- .book.open .verse-page { padding-top: max(130px, env(safe-area-inset-top)); }
-}
-.markers-overlay[hidden] { display:none!important; }
-.markers-overlay { position:fixed; inset:0; z-index:9999; background:rgba(4,9,25,.78); display:flex; align-items:center; justify-content:center; padding:16px; }
-.markers-panel { width:min(100%,440px); max-height:85dvh; overflow:auto; border:1px solid #c6a24e; border-radius:18px; padding:20px; background:#fffaf0; color:#392a11; box-shadow:0 16px 50px #0008; text-align:left; }
-.markers-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.markers-head h2 { font-size:23px; color:#75510a; }
-.markers-count { color:#6b5840; font-size:15px; margin:9px 0 14px; }
-.markers-panel button { min-height:44px; font:16px Georgia,serif; border-radius:10px; cursor:pointer; }
-.markers-close { padding:6px 13px; color:#67470c; background:#fff; border:1px solid #c8b184; }
-.markers-save { width:100%; padding:11px; color:#fff; background:#805b0b; border:1px solid #805b0b; }
-.markers-save:disabled { opacity:.65; }
-.markers-list { list-style:none; margin:12px 0 0; }
-.markers-list li { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #e9dec8; }
-.markers-read { flex:1; text-align:left; padding:9px 10px; color:#6f4d09; background:#fffdf8; border:1px solid #ddc99b; }
-.markers-remove { padding:8px 10px; color:#774242; background:#fff; border:1px solid #e4c6c0; font-size:14px!important; }
-.markers-notice { margin-top:12px; color:#654a1c; font-size:14px; line-height:1.4; }
-.proximo { display:none; }
-.book.open .proximo { display:inline-flex; justify-content:center; margin:12px auto 0; padding:11px 16px; min-height:44px; border:1px solid #b6924f; border-radius:999px; color:#79500b; background:#fffaf0; font:14px Georgia,serif; }
-
-/* Download do aplicativo: discreto na capa, sem competir com a leitura. */
-.app-download {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 40px; margin: 12px auto 0; padding: 8px 14px;
-  border: 1px solid rgba(232,199,102,.48); border-radius: 999px;
-  color: rgba(253,246,223,.92); background: rgba(10,20,48,.42);
-  font: 12px Georgia, 'Times New Roman', serif; letter-spacing: .02em;
-  line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-}
-.app-download:hover { background: rgba(232,199,102,.12); }
-.app-download:focus-visible { outline: 2px solid #f3d98b; outline-offset: 3px; }
-.book.open + .app-download { display: none !important; }
-@media (max-width: 640px) {
-  .app-download {
-    position: fixed; z-index: 10; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
-    margin: 0; max-width: calc(100vw - 24px); transform: translateX(-50%);
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #fdf6df;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 35%, rgba(212,175,55,.20), transparent 60%),
+      radial-gradient(ellipse at 50% 120%, #3a1530 0%, transparent 55%),
+      linear-gradient(180deg, #101e3f 0%, #0a1430 55%, #060a1c 100%);
   }
-  .book.open + .app-download { display: none !important; }
-  .book:not(.open) .touch-hint { margin-bottom: 50px; }
-}
+  .stage { position: relative; z-index: 1; text-align: center; padding: 14px 12px 16px; width: 100%; }
+  .scene { perspective: 1600px; display: inline-block; animation: flutuar 5s ease-in-out infinite; }
+  @keyframes flutuar { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  .book {
+    position: relative;
+    width: min(94vw, 560px, calc((100dvh - 140px) / 1.35));
+    aspect-ratio: 3 / 4.05;
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    transform: rotateX(7deg) rotateY(-14deg);
+    transition: transform 1s cubic-bezier(.25,.8,.3,1);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .book:hover, .book:focus-visible { transform: rotateX(5deg) rotateY(-20deg) scale(1.02); }
+  .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.84) translateX(16%); }
+  .book:focus-visible { filter: drop-shadow(0 0 22px rgba(232,199,102,.55)); }
+
+  .back {
+    position: absolute; inset: 0;
+    background: linear-gradient(150deg, #6b2230 0%, #3d1119 55%, #240a10 100%);
+    border-radius: 8px 16px 16px 8px;
+    transform: translateZ(-24px);
+    box-shadow: 0 30px 60px rgba(0,0,0,.65);
+  }
+  .pages {
+    position: absolute; inset: 7px 3px 7px 12px;
+    background:
+      repeating-linear-gradient(90deg, #f8efD6 0 2px, #ddcda6 2px 3px),
+      linear-gradient(180deg, #f8efd6, #e9dcbc);
+    border-radius: 3px 12px 12px 3px;
+    transform: translateZ(-11px);
+  }
+  .verse-page {
+    position: absolute; inset: 10px 8px 10px 20px;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.75), transparent 55%),
+      linear-gradient(160deg, #fffaf0 0%, #f9efD2 60%, #f1e2ba 100%);
+    border-radius: 3px 13px 13px 3px;
+    transform: translateZ(-5px);
+    box-shadow: inset 14px 0 24px rgba(120,90,30,.18), inset -3px 0 8px rgba(120,90,30,.12);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 30px;
+    overflow: hidden;
+    color: #3c2a12;
+  }
+  .page-inner { max-width: 100%; }
+  .page-ornament { color: #b8912f; font-size: 18px; margin-bottom: 6px; }
+  #verseRef { margin-bottom: 10px; font-size: clamp(15px, 4vw, 19px); font-weight: bold; letter-spacing: .18em; text-transform: uppercase; color: #7c5410; }
+  #verseText { font-size: clamp(19px, 4.8vw, 24px); line-height: 1.42; font-style: italic; font-weight: 600; }
+  .page-hint { margin-top: 16px; font-size: clamp(13px, 3.6vw, 17px); font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: #8a6a1f; }
+
+  .ribbons {
+    position: absolute;
+    top: 4px; left: 14px;
+    width: 140px;
+    height: calc(100% + 26px);
+    display: flex; gap: 3px; align-items: flex-start;
+    transform: translateZ(8px);
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .ribbon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 100%;
+    transform-origin: top center;
+    background: linear-gradient(90deg, #8a6a1f 0%, #e8c766 42%, #fff3c4 56%, #c9962e 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    filter: drop-shadow(2px 3px 4px rgba(0,0,0,.4));
+    animation: balancar 5s ease-in-out infinite;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .ribbon.marked { filter: brightness(1.18) drop-shadow(2px 3px 6px rgba(232,199,102,.65)); }
+  .mini-ribbon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 9px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+    opacity: .45;
+    filter: drop-shadow(1px 2px 3px rgba(0,0,0,.35));
+    transform-origin: top center;
+    animation: balancar 5s ease-in-out infinite;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .mini-ribbon.marked { opacity: 1; filter: brightness(1.18) drop-shadow(1px 2px 5px rgba(232,199,102,.6)); }
+  .mini-ribbon:nth-child(2) { background: linear-gradient(180deg, #d98a52, #96552b); }
+  .mini-ribbon:nth-child(3) { background: linear-gradient(180deg, #b83a4d, #7a2233); }
+  .mini-ribbon:nth-child(4) { background: linear-gradient(180deg, #f0d488, #c9962e); }
+  .mini-ribbon:nth-child(5) { background: linear-gradient(180deg, #a8713a, #6e4517); }
+  .mini-ribbon:nth-child(6) { background: linear-gradient(180deg, #c65b74, #8c3348); }
+  .mini-ribbon:nth-child(7) { background: linear-gradient(180deg, #e8c766, #a87f24); }
+  .mini-ribbon:nth-child(8) { background: linear-gradient(180deg, #8c2f42, #571824); }
+  .mini-ribbon:nth-child(9) { background: linear-gradient(180deg, #f7e3a1, #d4af37); }
+  .mini-ribbon:nth-child(10) { background: linear-gradient(180deg, #b0703a, #7c4a1e); }
+  .ribbon-tag {
+    position: absolute;
+    top: 22px; left: 160px;
+    transform: translateZ(9px) rotate(-1deg);
+    background: linear-gradient(180deg, #ffe9a8, #d4af37);
+    color: #33240a;
+    font-size: 12px; font-weight: bold; letter-spacing: .08em;
+    padding: 6px 12px;
+    border-radius: 4px 999px 999px 4px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ribbon-tag[hidden] { display: none; }
+  .ribbon::before {
+    content: "";
+    position: absolute; top: 6px; bottom: 20%; left: 5px; right: 5px;
+    border-left: 1px dashed rgba(120,85,15,.55);
+    border-right: 1px dashed rgba(120,85,15,.55);
+  }
+  @keyframes balancar {
+    0%,100% { transform: rotate(1.1deg); }
+    50% { transform: rotate(-1.1deg); }
+  }
+
+  .cover {
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+    transform: translateZ(17px) rotateY(0deg);
+    transition: transform 1.3s cubic-bezier(.25,.75,.25,1);
+  }
+  .book.open .cover { transform: translateZ(17px) rotateY(-164deg); }
+  .cover-face {
+    position: absolute; inset: 0;
+    border-radius: 8px 16px 16px 8px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 22px 24px 20px;
+  }
+  .cover-front {
+    background:
+      radial-gradient(ellipse at 65% 18%, rgba(255,210,130,.28), transparent 55%),
+      linear-gradient(150deg, #7a2b3c 0%, #4a1520 52%, #2c0b12 100%);
+    box-shadow: inset 0 0 0 2px rgba(232,199,102,.85), inset 0 0 0 10px rgba(44,11,18,.9), inset 0 0 0 12px rgba(232,199,102,.45), inset -16px 0 28px rgba(0,0,0,.45);
+  }
+  .cover-top { text-align: center; flex: 0 0 auto; }
+  .cross-svg { width: 44px; height: 60px; margin-bottom: 6px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  .cover-title { font-size: clamp(30px, 8vw, 42px); letter-spacing: .18em; color: #f3d98b; text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 26px rgba(232,199,102,.35); }
+  .cover-subtitle { margin-top: 4px; font-size: clamp(12px, 3.2vw, 16px); letter-spacing: .52em; text-transform: uppercase; color: #fdf6df; }
+
+  .cover-verse-mini {
+    flex: 0 0 auto;
+    margin-top: 14px;
+    font-size: clamp(12.5px, 3.4vw, 15px);
+    font-style: italic;
+    color: rgba(253,246,223,.9);
+    line-height: 1.5;
+    max-width: 270px;
+    text-align: center;
+  }
+  .photo-frame {
+    position: relative;
+    width: 64%;
+    height: 30%;
+    flex: 0 0 auto;
+    margin: 12px auto 2px;
+    display: flex; align-items: flex-end; justify-content: center;
+    cursor: pointer;
+  }
+  .photo-frame img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
+    display: none;
+  }
+  .photo-frame.has-photo img { display: block; }
+  .photo-frame.has-photo .photo-placeholder { display: none; }
+  .photo-placeholder { color: #f3d98b; font-style: italic; font-size: clamp(14px, 3.8vw, 18px); line-height: 1.55; text-align: center; padding: 10px; }
+  .photo-placeholder small { display: block; margin-top: 8px; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; font-style: normal; color: rgba(253,246,223,.85); }
+
+  .project-label {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    font-size: clamp(12px, 3.2vw, 16px);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #f3d98b;
+    text-shadow: 0 2px 0 rgba(0,0,0,.55);
+    text-align: center;
+  }
+  .touch-hint { flex: 0 0 auto; margin-top: auto; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: rgba(243,217,139,.9); animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+  .cover-back {
+    transform: rotateY(180deg);
+    background: radial-gradient(ellipse at 40% 30%, #5d1d27, #2c0b12 75%);
+    box-shadow: inset 0 0 0 2px rgba(232,199,102,.6), inset 16px 0 28px rgba(0,0,0,.5);
+    color: #e8c766;
+    justify-content: center;
+  }
+  .cover-back .inner-word { font-size: clamp(15px, 4vw, 20px); letter-spacing: .22em; text-transform: uppercase; }
+  .cover-back .inner-sub { margin-top: 12px; font-size: 13px; font-style: italic; color: rgba(253,246,223,.85); letter-spacing: .05em; }
+
+  .shadow {
+    width: 72%; height: 22px; margin: 14px auto 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.6), transparent 68%);
+    border-radius: 50%;
+  }
+  .actions { margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 999px;
+    padding: 9px 20px; font-size: 13.5px; letter-spacing: .04em;
+    transition: transform .15s ease, background .15s ease;
+  }
+  button:active { transform: scale(.97); }
+  .ghost { background: transparent; color: #f3d98b; border: 1px solid rgba(232,199,102,.6); }
+  .ghost:hover { background: rgba(232,199,102,.12); }
+  .ghost[hidden] { display: none; }
+  .btn-link {
+    display: inline-flex; align-items: center;
+    padding: 8px 16px; border-radius: 999px;
+    border: 1px solid rgba(232,199,102,.55); color: rgba(243,217,139,.92);
+    background: transparent; font-size: 12.5px; text-decoration: none;
+  }
+  .btn-link:hover { background: rgba(232,199,102,.12); }
+  .apk-help { flex-basis: 100%; margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: rgba(253,246,223,.85); }
+  .apk-help a { color: #f3d98b; word-break: break-all; }
+
+  @media (max-width: 640px) {
+    .book.open { transform: rotateX(4deg) rotateY(-6deg) scale(.80) translateX(24%); }
+  }
 </style>
 </head>
 <body>
@@ -77,12 +274,21 @@
           <p id="verseRef"></p>
           <p id="verseText" aria-live="polite"></p>
           <p class="page-hint">Man&aacute; do c&eacute;u</p>
-          <button id="nextVerse" type="button" class="proximo">Próximo versículo</button><br>
-          <button id="fecharNaPagina" type="button" class="fechar-na-pagina" aria-label="Fechar a Bíblia"><span aria-hidden="true">☝️</span><span>Toque para fechar</span></button>
         </div>
       </section>
 
-      <div class="ribbon" id="ribbon" role="button" tabindex="0" aria-label="Abrir meus versículos marcados" title="Abrir meus versículos marcados"></div>
+      <div class="ribbons">
+        <div class="ribbon" id="ribbon" role="button" tabindex="-1" aria-label="Marcador principal"></div>
+        <div class="mini-ribbon" data-slot="1" style="height:94%" role="button" tabindex="-1" aria-label="Marcador 2"></div>
+        <div class="mini-ribbon" data-slot="2" style="height:90%" role="button" tabindex="-1" aria-label="Marcador 3"></div>
+        <div class="mini-ribbon" data-slot="3" style="height:96%" role="button" tabindex="-1" aria-label="Marcador 4"></div>
+        <div class="mini-ribbon" data-slot="4" style="height:89%" role="button" tabindex="-1" aria-label="Marcador 5"></div>
+        <div class="mini-ribbon" data-slot="5" style="height:95%" role="button" tabindex="-1" aria-label="Marcador 6"></div>
+        <div class="mini-ribbon" data-slot="6" style="height:91%" role="button" tabindex="-1" aria-label="Marcador 7"></div>
+        <div class="mini-ribbon" data-slot="7" style="height:97%" role="button" tabindex="-1" aria-label="Marcador 8"></div>
+        <div class="mini-ribbon" data-slot="8" style="height:92%" role="button" tabindex="-1" aria-label="Marcador 9"></div>
+        <div class="mini-ribbon" data-slot="9" style="height:98%" role="button" tabindex="-1" aria-label="Marcador 10"></div>
+      </div>
       <div class="ribbon-tag" id="ribbonTag" hidden></div>
 
       <div class="cover" id="cover">
@@ -111,27 +317,184 @@
         </div>
       </div>
     </div>
-    <a id="appDownload" class="app-download" href="biblia-3d-mana-android-v2.apk" download aria-label="Baixar aplicativo Android (arquivo APK)">Baixar aplicativo Android</a>
     <div class="shadow"></div>
   </div>
 
   <div class="actions">
     <button id="closeBtn" class="ghost" type="button" hidden>Fechar</button>
-    <a class="btn-link" href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
+    <a class="btn-link" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
     <p class="apk-help">Se tocar e não baixar (no Instagram ou Telegram), abra o link do APK no Chrome:<br><a href="https://valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk">valmir59.github.io/biblia-3d-mana/biblia-3d-mana.apk</a></p>
   </div>
 </main>
-<div class="markers-overlay" id="markersOverlay" hidden>
-  <section class="markers-panel" role="dialog" aria-modal="true" aria-labelledby="markersTitle">
-    <div class="markers-head"><h2 id="markersTitle">Meus versículos</h2><button class="markers-close" id="markersClose" type="button">Fechar</button></div>
-    <p class="markers-count" id="markersCount"></p>
-    <button class="markers-save" id="markersSave" type="button">Marcar este versículo</button>
-    <ul class="markers-list" id="markersList"></ul>
-    <p class="markers-notice" id="markersNotice" aria-live="polite"></p>
-    <p class="markers-notice" id="storageNotice" hidden>Este navegador não está permitindo salvar. Os marcadores ficarão disponíveis apenas enquanto a Bíblia estiver aberta.</p>
-  </section>
-</div>
 
-<script src="biblia-marcadores-v5.js"></script>
+<script>
+var verses = [
+  ["O Senhor é o meu pastor; nada me faltará.", "Salmo 23:1"],
+  ["Aquietai-vos e sabei que eu sou Deus.", "Salmo 46:10"],
+  ["Tudo posso naquele que me fortalece.", "Filipenses 4:13"],
+  ["Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.", "João 3:16"],
+  ["Confia no Senhor de todo o teu coração e não te apoies no teu próprio entendimento.", "Provérbios 3:5"],
+  ["Mas os que esperam no Senhor renovarão as suas forças; subirão com asas como águias; correrão, e não se cansarão; caminharão, e não se fatigarão.", "Isaías 40:31"],
+  ["Sê forte e corajoso; não temas, nem te espantes, porque o Senhor, teu Deus, é contigo por onde quer que andares.", "Josué 1:9"],
+  ["Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.", "Mateus 11:28"],
+  ["Eu sou o caminho, e a verdade, e a vida. Ninguém vem ao Pai, senão por mim.", "João 14:6"],
+  ["Sabemos que todas as coisas cooperam para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito.", "Romanos 8:28"],
+  ["As misericórdias do Senhor não têm fim; renovam-se cada manhã. Grande é a tua fidelidade.", "Lamentações 3:22-23"],
+  ["Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.", "Salmo 37:5"],
+  ["Consagra ao Senhor as tuas obras, e os teus desígnios serão estabelecidos.", "Provérbios 16:3"],
+  ["Provai e vede que o Senhor é bom; bem-aventurado o homem que nele confia.", "Salmo 34:8"],
+  ["Lâmpada para os meus pés é a tua palavra, e luz para o meu caminho.", "Salmo 119:105"],
+  ["Não temas, porque eu sou contigo; não te assombres, porque eu sou teu Deus; eu te esforço, e te ajudo, e te sustento com a destra da minha justiça.", "Isaías 41:10"],
+  ["Elevo os meus olhos para os montes; de onde me vem o socorro? O meu socorro vem do Senhor, que fez o céu e a terra.", "Salmo 121:1-2"],
+  ["Ora, a fé é a certeza de coisas que se esperam, a convicção de fatos que não se veem.", "Hebreus 11:1"],
+  ["Toda a Escritura é divinamente inspirada e proveitosa para ensinar, para repreender, para corrigir, para instruir em justiça.", "2 Timóteo 3:16"],
+  ["Eu vim para que tenham vida, e a tenham em abundância.", "João 10:10"],
+  ["Eis que vos farei chover pão do céu, e o povo sairá e colherá cada dia a porção daquele dia.", "Êxodo 16:4"],
+  ["O fruto do Espírito é: amor, alegria, paz, longanimidade, benignidade, bondade, fé, mansidão, temperança.", "Gálatas 5:22"],
+  ["Deixo-vos a paz, a minha paz vos dou; não se turbe o vosso coração, nem se atemorize.", "João 14:27"],
+  ["O Senhor é bom, um refúgio em tempos de angústia, e conhece os que nele confiam.", "Naum 1:7"],
+  ["E andará humildemente com o teu Deus: que te pede o Senhor, senão que pratiques a justiça, e ames a benignidade, e andes humildemente com o teu Deus?", "Miquéias 6:8"],
+  ["Bem-aventurado o homem que não anda segundo o conselho dos ímpios, mas tem o seu prazer na lei do Senhor.", "Salmo 1:1-2"],
+  ["De sorte que haja em vós o mesmo sentimento que houve também em Cristo Jesus.", "Filipenses 2:5"],
+  ["Agradeço ao meu Deus sempre que me lembro de vós.", "Filipenses 1:3"],
+  ["Portanto, quer comais, quer bebais, ou façais qualquer outra coisa, fazei tudo para a glória de Deus.", "1 Coríntios 10:31"],
+  ["Eis que estou à porta e bato; se alguém ouvir a minha voz e abrir a porta, entrarei em sua casa e cearei com ele, e ele comigo.", "Apocalipse 3:20"]
+];
+
+var book = document.getElementById('book');
+var verseText = document.getElementById('verseText');
+var verseRef = document.getElementById('verseRef');
+var closeBtn = document.getElementById('closeBtn');
+var isOpen = false;
+var lastIndex = -1;
+
+function newVerse() {
+  var i;
+  do { i = Math.floor(Math.random() * verses.length); } while (verses.length > 1 && i === lastIndex);
+  lastIndex = i;
+  verseText.textContent = verses[i][0];
+  verseRef.textContent = verses[i][1];
+  var len = verses[i][0].length;
+  verseText.style.fontSize = len <= 90 ? '' : (len <= 140 ? '21px' : (len <= 190 ? '19px' : '17px'));
+  if (verseText.animate) {
+    verseText.animate(
+      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 550, easing: 'ease-out' }
+    );
+    verseRef.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 700, delay: 120, easing: 'ease-out' }
+    );
+  }
+}
+
+function openBook() {
+  if (!isOpen) {
+    isOpen = true;
+    book.classList.add('open');
+    closeBtn.hidden = false;
+  }
+  newVerse();
+}
+
+function closeBook() {
+  isOpen = false;
+  book.classList.remove('open');
+  closeBtn.hidden = true;
+}
+
+book.addEventListener('click', openBook);
+closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closeBook(); });
+book.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); }
+});
+
+/* Foto da capa: fixa (tocar nela abre a Biblia, nao troca a foto) */
+
+/* Marcadores (fitinhas): toca em uma para marcar/desmarcar o versiculo aberto */
+var ribbon = document.getElementById('ribbon');
+var ribbonTag = document.getElementById('ribbonTag');
+var miniRibbons = Array.prototype.slice.call(document.querySelectorAll('.mini-ribbon'));
+var markerState = { slots: [null, null, null, null, null, null, null, null, null, null], last: 0 };
+
+function persistMarkers() {
+  try { localStorage.setItem('bibliaMarcadores', JSON.stringify(markerState)); } catch (err) {}
+}
+
+try {
+  var savedMarkers = localStorage.getItem('bibliaMarcadores');
+  if (savedMarkers) {
+    var parsedMarkers = JSON.parse(savedMarkers);
+    if (parsedMarkers && parsedMarkers.slots) markerState = parsedMarkers;
+  } else {
+    var savedMarker = localStorage.getItem('bibliaMarcador');
+    if (savedMarker) {
+      markerState.slots[0] = JSON.parse(savedMarker);
+      markerState.last = 0;
+      persistMarkers();
+      localStorage.removeItem('bibliaMarcador');
+    }
+  }
+} catch (err) {}
+while (markerState.slots.length < 10) markerState.slots.push(null);
+
+function updateRibbonTag() {
+  ribbon.classList.toggle('marked', !!markerState.slots[0]);
+  miniRibbons.forEach(function (el) {
+    var s = parseInt(el.getAttribute('data-slot'), 10);
+    var has = !!markerState.slots[s];
+    el.classList.toggle('marked', has);
+    el.setAttribute('aria-label', has ? ('Marcador ' + (s + 1) + ': ' + markerState.slots[s].ref) : ('Marcar versículo no marcador ' + (s + 1)));
+  });
+  var shown = markerState.slots[markerState.last];
+  if (!shown) {
+    for (var i = 0; i < 10; i++) {
+      if (markerState.slots[i]) { shown = markerState.slots[i]; markerState.last = i; break; }
+    }
+  }
+  if (shown && shown.ref) {
+    ribbonTag.textContent = '🔖 ' + shown.ref;
+    ribbonTag.hidden = false;
+  } else {
+    ribbonTag.hidden = true;
+  }
+}
+
+function toggleBookmark(slot, e) {
+  if (e) e.stopPropagation();
+  if (!isOpen) return;
+  var currentRef = verseRef.textContent;
+  if (markerState.slots[slot] && markerState.slots[slot].ref === currentRef) {
+    markerState.slots[slot] = null;
+  } else {
+    markerState.slots[slot] = { ref: currentRef, text: verseText.textContent };
+    markerState.last = slot;
+    if (ribbonTag.animate) {
+      ribbonTag.animate(
+        [{ opacity: 0, transform: 'translateZ(9px) rotate(-1deg) scale(.7)' },
+         { opacity: 1, transform: 'translateZ(9px) rotate(-1deg) scale(1)' }],
+        { duration: 300, easing: 'ease-out' }
+      );
+    }
+  }
+  persistMarkers();
+  updateRibbonTag();
+}
+
+ribbon.addEventListener('click', function (e) { toggleBookmark(0, e); });
+miniRibbons.forEach(function (el) {
+  el.addEventListener('click', function (e) { toggleBookmark(parseInt(el.getAttribute('data-slot'), 10), e); });
+});
+ribbonTag.addEventListener('click', function (e) { toggleBookmark(markerState.last, e); });
+updateRibbonTag();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+
+newVerse();
+</script>
 </body>
 </html>
