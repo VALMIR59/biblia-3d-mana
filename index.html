@@ -435,7 +435,24 @@ function closeBook() {
   closeBtn.hidden = true;
 }
 
-book.addEventListener('click', openBook);
+book.addEventListener('click', function (e) {
+  var dl = document.querySelector('.page-download');
+  if (dl) {
+    var r = dl.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      e.preventDefault();
+      e.stopPropagation();
+      var a = document.createElement('a');
+      a.href = dl.getAttribute('href');
+      a.download = 'biblia-3d-mana.apk';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+  }
+  openBook();
+});
 closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closeBook(); });
 book.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); }
