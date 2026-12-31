@@ -232,16 +232,28 @@
     font-size: 13px;
     padding: 9px 16px;
   }
-  .page-download {
-    position: absolute;
-    left: 42%; bottom: 16px;
-    transform: translateX(-50%) translateZ(6px);
-    z-index: 6;
-    pointer-events: auto;
-    font-size: 12.5px; font-weight: bold; letter-spacing: .04em; line-height: 1.2;
-    color: #6e4f0c; text-decoration: none; white-space: nowrap;
+  .left-download {
+    margin-top: 18px;
+    font-size: 16px; font-weight: bold; letter-spacing: .03em;
+    color: #b3261e; text-decoration: none; text-align: center;
   }
-  .page-download:hover { color: #5f450c; text-decoration: underline; }
+  .left-download:hover { text-decoration: underline; }
+  .audio-btn {
+    position: absolute;
+    bottom: 16px;
+    z-index: 8;
+    transform: translateZ(6px);
+    font-size: 12.5px; font-weight: bold;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid rgba(124,84,16,.7);
+    background: rgba(255,233,168,.9);
+    color: #7c5410;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .audio-btn.playing { background: #d4af37; color: #33240a; }
+  .play-btn { left: 52px; }
+  .pause-btn { left: 16px; }
 
   .marker-overlay {
     position: fixed; inset: 0; z-index: 60;
@@ -313,7 +325,7 @@
           <p id="verseText" aria-live="polite"></p>
           <p class="page-hint">Man&aacute; do c&eacute;u</p>
         </div>
-        <a class="page-download" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
+        <button id="playBtn" class="audio-btn play-btn" type="button">▶ Tocar</button>
         <button id="closeBtn" class="ghost page-close" type="button" hidden>👍 Fechar</button>
       </section>
 
@@ -345,6 +357,8 @@
           <p class="left-verse-ref" id="leftVerseRef"></p>
           <p class="left-verse-text" id="leftVerseText"></p>
           <p class="left-page-hint">Man&aacute; do c&eacute;u</p>
+          <a class="left-download" href="biblia-3d-mana.apk" target="_blank" rel="noopener" download>📥 Baixar aplicativo (APK)</a>
+          <button id="pauseBtn" class="audio-btn pause-btn" type="button">⏸ Pausar</button>
         </div>
       </div>
     </div>
@@ -364,6 +378,7 @@
   </div>
 </main>
 
+<audio id="gospelAudio" preload="metadata"></audio>
 <script>
 var verses = [
   ["O Senhor é o meu pastor; nada me faltará.", "Salmo 23:1"],
@@ -471,6 +486,28 @@ book.addEventListener('click', function (e) {
       e.stopPropagation();
       closeBook();
       return;
+    }
+  }
+  if (isOpen) {
+    var pb = document.getElementById('playBtn');
+    if (pb) {
+      var pr = pb.getBoundingClientRect();
+      if (e.clientX >= pr.left && e.clientX <= pr.right && e.clientY >= pr.top && e.clientY <= pr.bottom) {
+        e.preventDefault();
+        e.stopPropagation();
+        playGospelAudio();
+        return;
+      }
+    }
+    var ub = document.getElementById('pauseBtn');
+    if (ub) {
+      var ur = ub.getBoundingClientRect();
+      if (e.clientX >= ur.left && e.clientX <= ur.right && e.clientY >= ur.top && e.clientY <= ur.bottom) {
+        e.preventDefault();
+        e.stopPropagation();
+        pauseGospelAudio();
+        return;
+      }
     }
   }
   var dl = document.querySelector('.page-download');
@@ -669,6 +706,55 @@ document.getElementById('markerClose').addEventListener('click', closeMarkerPane
 markerPanel.addEventListener('click', function (e) { if (e.target === markerPanel) closeMarkerPanel(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMarkerPanel(); });
 updateRibbonTag();
+
+/* Audio gospel: Play na pagina direita, Pause na pagina esquerda */
+var gospelAudio = document.getElementById('gospelAudio');
+var playBtn = document.getElementById('playBtn');
+var pauseBtn = document.getElementById('pauseBtn');
+var gospelTracks = ['louvor1.mp3', 'louvor2.mp3', 'louvor3.mp3'];
+var gospelIndex = 0;
+var gospelStarted = false;
+
+function updateAudioButtons() {
+  var playing = !!(gospelAudio && !gospelAudio.paused);
+  if (playBtn) {
+    playBtn.classList.toggle('playing', playing);
+    playBtn.textContent = playing ? '▶ Tocando' : '▶ Tocar';
+  }
+}
+
+function playGospelAudio(e) {
+  if (e) e.stopPropagation();
+  if (!gospelAudio) return;
+  if (!gospelStarted) {
+    gospelAudio.src = gospelTracks[gospelIndex];
+    gospelStarted = true;
+  }
+  var promise = gospelAudio.play();
+  if (promise && promise.catch) promise.catch(function () { updateAudioButtons(); });
+  updateAudioButtons();
+}
+
+function pauseGospelAudio(e) {
+  if (e) e.stopPropagation();
+  if (!gospelAudio) return;
+  gospelAudio.pause();
+  updateAudioButtons();
+}
+
+if (playBtn) playBtn.addEventListener('click', playGospelAudio);
+if (pauseBtn) pauseBtn.addEventListener('click', pauseGospelAudio);
+if (gospelAudio) {
+  gospelAudio.addEventListener('play', updateAudioButtons);
+  gospelAudio.addEventListener('pause', updateAudioButtons);
+  gospelAudio.addEventListener('ended', function () {
+    gospelIndex = (gospelIndex + 1) % gospelTracks.length;
+    gospelAudio.src = gospelTracks[gospelIndex];
+    var promise = gospelAudio.play();
+    if (promise && promise.catch) promise.catch(function () { updateAudioButtons(); });
+  });
+}
+updateAudioButtons();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
